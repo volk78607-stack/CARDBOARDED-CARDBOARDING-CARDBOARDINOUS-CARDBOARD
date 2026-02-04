@@ -1,0 +1,1127 @@
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = game.CoreGui
+ScreenGui.IgnoreGuiInset = true
+local UserInputService = game:GetService("UserInputService")
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed then return end
+	if input.KeyCode == Enum.KeyCode.F2 then
+		ScreenGui.Enabled = not ScreenGui.Enabled
+	end
+end)
+
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0.25, 0, 0.35, 0)
+Frame.Position = UDim2.new(0.375, 0, 0.325, 0)
+Frame.BackgroundColor3 = Color3.fromRGB(205,190,175)
+Frame.BorderSizePixel = 0
+Frame.Parent = ScreenGui
+Frame.Draggable = true
+Frame.Active = true
+
+local Gradient = Instance.new("UIGradient", Frame)
+Gradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(220,205,190)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(190,175,160))
+}
+Gradient.Rotation = 90
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 50)
+Title.BackgroundTransparency = 1
+Title.Text = "Cardboardingaginogogigglo3000"
+Title.TextColor3 = Color3.fromRGB(80,60,40)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 22
+Title.Parent = Frame
+
+local ButtonContainer = Instance.new("ScrollingFrame")
+ButtonContainer.Size = UDim2.new(1, -20, 1, -60)
+ButtonContainer.Position = UDim2.new(0, 10, 0, 50)
+ButtonContainer.BackgroundTransparency = 1
+ButtonContainer.ScrollBarThickness = 4
+ButtonContainer.ScrollBarImageColor3 = Color3.fromRGB(160,140,120)
+ButtonContainer.Parent = Frame
+
+local UIListLayout = Instance.new("UIListLayout")
+UIListLayout.Padding = UDim.new(0, 8)
+UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+UIListLayout.Parent = ButtonContainer
+local TweenService = game:GetService("TweenService")
+local function createButton(name, text, callback)
+	local Button = Instance.new("TextButton")
+	Button.Name = name
+	Button.Size = UDim2.new(0.9, 0, 0, 45)
+	Button.BackgroundColor3 = Color3.fromRGB(220,205,190)
+	Button.Text = text
+	Button.TextColor3 = Color3.fromRGB(80,60,40)
+	Button.Font = Enum.Font.GothamMedium
+	Button.TextSize = 16
+	Button.Parent = ButtonContainer
+	local ButtonStroke = Instance.new("UIStroke", Button)
+	ButtonStroke.Color = Color3.fromRGB(160,140,120)
+	ButtonStroke.Transparency = 0.7
+
+	local hoverIn = TweenService:Create(Button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(235,220,205)})
+	local hoverOut = TweenService:Create(Button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(220,205,190)})
+	Button.MouseEnter:Connect(function() hoverIn:Play() end)
+	Button.MouseLeave:Connect(function() hoverOut:Play() end)
+
+	local isActivated = false
+	Button.MouseButton1Click:Connect(function()
+		if not isActivated then
+			isActivated = true
+			Button.Text = text .. " (Active)"
+			Button.BackgroundColor3 = Color3.fromRGB(180,160,140)
+			callback()
+		end
+	end)
+	return Button
+end
+local AntiStunConnection
+createButton("AntiStunButton", "i no like stun", function()
+	local p = game.Players.LocalPlayer
+	local uis = game:GetService("UserInputService")
+	local rs = game:GetService("RunService")
+	local w, a, s, d = false, false, false, false
+	local sprint = false
+	local connections = {}
+
+	local function setupCharacter(char)
+		local h = char:WaitForChild("Humanoid")
+		h.WalkSpeed = sprint and 30 or 16
+		if connections.walkspeed then connections.walkspeed:Disconnect() end
+		connections.walkspeed = h:GetPropertyChangedSignal("WalkSpeed"):Connect(function()
+			h.WalkSpeed = sprint and 30 or 16
+		end)
+	end
+
+	if p.Character then setupCharacter(p.Character) end
+	p.CharacterAdded:Connect(setupCharacter)
+
+	uis.InputBegan:Connect(function(i, g)
+		if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.RightShift then
+			sprint = true
+			if p.Character and p.Character:FindFirstChildOfClass("Humanoid") then
+				p.Character.Humanoid.WalkSpeed = 30
+			end
+			return
+		end
+		if g then return end
+		if i.KeyCode == Enum.KeyCode.W then w = true end
+		if i.KeyCode == Enum.KeyCode.A then a = true end
+		if i.KeyCode == Enum.KeyCode.S then s = true end
+		if i.KeyCode == Enum.KeyCode.D then d = true end
+	end)
+
+	uis.InputEnded:Connect(function(i, g)
+		if i.KeyCode == Enum.KeyCode.LeftShift or i.KeyCode == Enum.KeyCode.RightShift then
+			sprint = false
+			if p.Character and p.Character:FindFirstChildOfClass("Humanoid") then
+				p.Character.Humanoid.WalkSpeed = 16
+			end
+			return
+		end
+		if g then return end
+		if i.KeyCode == Enum.KeyCode.W then w = false end
+		if i.KeyCode == Enum.KeyCode.A then a = false end
+		if i.KeyCode == Enum.KeyCode.S then s = false end
+		if i.KeyCode == Enum.KeyCode.D then d = false end
+	end)
+
+	AntiStunConnection = rs.Heartbeat:Connect(function(dt)
+		local c = p.Character
+		if not c then return end
+		local h = c:FindFirstChildOfClass("Humanoid")
+		local r = c:FindFirstChild("HumanoidRootPart")
+		if not h or not r then return end
+		local st = h:GetState()
+		local badstates = {
+			Enum.HumanoidStateType.Ragdoll, Enum.HumanoidStateType.Physics, Enum.HumanoidStateType.Seated,
+			Enum.HumanoidStateType.StrafingNoPhysics, Enum.HumanoidStateType.Swimming, Enum.HumanoidStateType.Climbing,
+			Enum.HumanoidStateType.Dead
+		}
+		for _, state in ipairs(badstates) do
+			if st == state then
+				h:ChangeState(Enum.HumanoidStateType.GettingUp)
+				break
+			end
+		end
+		if c:GetAttribute("Stunned") then c:SetAttribute("Stunned", false) end
+		if c:GetAttribute("StunnedDisabled") then c:SetAttribute("StunnedDisabled", nil) end
+		for _, obj in ipairs(c:GetDescendants()) do
+			if obj:IsA("NumberValue") and (string.find(obj.Name:lower(), "speed") or string.find(obj.Name:lower(), "multiplier")) and obj.Value < 1 then
+				obj.Value = 1
+			end
+		end
+		h.PlatformStand = false
+		h.Sit = false
+		h.AutoJumpEnabled = true
+		h.UseJumpPower = true
+		h.JumpPower = 50
+		h.WalkSpeed = sprint and 30 or 16
+		for _, part in ipairs(c:GetDescendants()) do
+			if part:IsA("BasePart") and part.Anchored then
+				part.Anchored = false
+			end
+		end
+		local dir = Vector3.new(0, 0, 0)
+		if w then dir = dir + Vector3.new(0, 0, -1) end
+		if s then dir = dir + Vector3.new(0, 0, 1) end
+		if a then dir = dir + Vector3.new(-1, 0, 0) end
+		if d then dir = dir + Vector3.new(1, 0, 0) end
+		if dir.Magnitude > 0 then dir = dir.Unit end
+		h.AutoRotate = true
+		h:Move(dir, true)
+		st = h:GetState()
+		if dir.Magnitude > 0 and st == Enum.HumanoidStateType.Landed then
+			h:ChangeState(Enum.HumanoidStateType.Running)
+		end
+	end)
+end)
+createButton("ExplorerButton", "Cardboardinous explorer", function()
+	local Left = Enum.TextXAlignment.Left
+	local Players = game:GetService("Players")
+	local UIS = game:GetService("UserInputService")
+	local TweenService = game:GetService("TweenService")
+	local Player = Players.LocalPlayer
+	local HoverSound = Instance.new("Sound")
+	HoverSound.SoundId = "rbxassetid://12221976"
+	HoverSound.Volume = 1
+	HoverSound.Name = "hs"
+	repeat task.wait() until Player:FindFirstChild("PlayerGui") 
+	local THEME = {
+		BG = Color3.fromRGB(236,222,196),
+		PANEL = Color3.fromRGB(230,214,184),
+		ROW = Color3.fromRGB(224,206,170),
+		ROW_SELECTED = Color3.fromRGB(170,140,90),
+		TEXT = Color3.fromRGB(50,35,20),
+		STROKE = Color3.fromRGB(160,135,100),
+	}
+	local ROW_HEIGHT = 26
+	local INDENT = 18
+	local HOVER_SCALE = 1.3
+	local FADE_SCALE = 0.94
+	local FADE_ALPHA = 0.25
+	local ICONS = {
+		Players = "rbxassetid://116765674595407",
+		Lighting = "rbxassetid://85421287582187",
+		SoundService = "rbxassetid://92605194416791",
+		Teams = "rbxassetid://104628319288541",
+		StarterGui = "rbxassetid://85032359761057",
+		Workspace = "rbxassetid://91011710272112",
+		StarterPlayer = "rbxassetid://139858894983799",
+		StarterPlayerScripts = "rbxassetid://139858894983799",
+		MaterialService = "rbxassetid://86328487126695",
+		LocalScript = "rbxassetid://101091982289215",
+		Folder = "rbxassetid://93767935720628",
+		Script = "rbxassetid://87989858762802",
+		Camera = "rbxassetid://105270467961664",
+		ImageButton = "rbxassetid://76170597026064",
+		Terrain = "rbxassetid://134439379684887",
+		TextChatService = "rbxassetid://118198811100053",
+		Model = "rbxassetid://114997313067970",
+		StarterPack = "rbxassetid://124472554101805",
+		BindableEvent = "rbxassetid://119810708030898",
+		Sound = "rbxassetid://90690797429392",
+		ReplicatedStorage = "rbxassetid://91511345046746",
+		Frame = "rbxassetid://117283263443454",
+		Player = "rbxassetid://71184181789806",
+		ReplicatedFirst = "rbxassetid://91511345046746",
+		CoreGui = "rbxassetid://110402131200767",
+		BindableFunction = "rbxassetid://106658564351466",
+		ServerStorage = "rbxassetid://106658564351466",
+		Instance = "rbxassetid://112024766064077",
+		Part = "rbxassetid://138396745259585",
+		LocalizationService = "rbxassetid://115363367411174",
+		ServerScriptService = "rbxassetid://127085730360475",
+		ImageLabel = "rbxassetid://80481962710837",
+		TestService = "rbxassetid://125523701588062",
+		TextBox = "rbxassetid://78277078346751",
+		ScreenGui = "rbxassetid://95196969969406",
+		NetworkClient = "rbxassetid://77896795083392",
+		ModuleScript = "rbxassetid://92289188839026",
+		EchoSoundEffect = "rbxassetid://79854259604740",
+		RemoteEvent = "rbxassetid://83540370803205",
+		SoundGroup = "rbxassetid://77559786715938",
+		Attachment = "rbxassetid://114786260756958",
+		Humanoid = "rbxassetid://8143940984",
+	}
+	local function getIcon(inst)
+		return ICONS[inst.ClassName] or ICONS.Instance
+	end
+	local Gui = Instance.new("ScreenGui", Player.PlayerGui)
+	Gui.ResetOnSpawn = false
+	HoverSound.Parent = Gui
+	local Loading = Instance.new("Frame",Gui)
+	Loading.Size = UDim2.fromScale(0.200,0.200)
+	Loading.BackgroundColor3 = THEME.BG
+	Loading.ZIndex = 50
+	Loading.AnchorPoint = Vector2.new(0.5,0.5)
+	Loading.Position = UDim2.fromScale(0.5,0.5)
+	local LoadingText = Instance.new("TextLabel",Loading)
+	LoadingText.Size = UDim2.fromScale(1,1)
+	LoadingText.Text = "Loading..."
+	LoadingText.Font = Enum.Font.GothamBold
+	LoadingText.TextSize = 26
+	LoadingText.TextColor3 = THEME.TEXT
+	LoadingText.BackgroundTransparency = 1
+	LoadingText.ZIndex = 51
+	local Main = Instance.new("Frame", Gui)
+	Main.Size = UDim2.fromScale(0.7,0.85)
+	Main.Position = UDim2.fromScale(0.15,0.075)
+	Main.BackgroundColor3 = THEME.BG
+	Main.Active = true
+	Main.Draggable = true
+	Instance.new("UICorner", Main).CornerRadius = UDim.new(0,14)
+	Instance.new("UIStroke", Main).Color = THEME.STROKE
+	local Toggle = Instance.new("TextButton",Gui)
+	Toggle.Size = UDim2.fromOffset(34,34)
+	Toggle.Position = UDim2.fromScale(0.98,0.08)
+	Toggle.AnchorPoint = Vector2.new(1,0)
+	Toggle.Text = ">"
+	Toggle.Font = Enum.Font.GothamBold
+	Toggle.TextSize = 18
+	Toggle.TextColor3 = THEME.TEXT
+	Toggle.BackgroundColor3 = THEME.PANEL
+	Toggle.ZIndex = 100
+	Instance.new("UICorner",Toggle)
+	local Body = Instance.new("Frame", Main)
+	Body.Size = UDim2.new(1,-12,1,-12)
+	Body.Position = UDim2.fromOffset(6,6)
+	Body.BackgroundTransparency = 1
+	local SearchBox = Instance.new("TextBox", Body)
+	SearchBox.Size = UDim2.new(1,0,0,32)
+	SearchBox.PlaceholderText = "Search..."
+	SearchBox.Font = Enum.Font.Gotham
+	SearchBox.TextSize = 14
+	SearchBox.TextColor3 = THEME.TEXT
+	SearchBox.BackgroundColor3 = THEME.PANEL
+	Instance.new("UICorner", SearchBox)
+	local Explorer = Instance.new("ScrollingFrame", Body)
+	Explorer.Position = UDim2.new(0,0,0,36)
+	Explorer.Size = UDim2.new(1,0,0.55,-36)
+	Explorer.ScrollBarThickness = 8
+	Explorer.BackgroundColor3 = THEME.PANEL
+	Explorer.BorderSizePixel = 0
+	Instance.new("UICorner", Explorer)
+	local Properties = Instance.new("ScrollingFrame", Body)
+	Properties.Position = UDim2.new(0,0,0.55,4)
+	Properties.Size = UDim2.new(1,0,0.45,-4)
+	Properties.ScrollBarThickness = 8
+	Properties.BackgroundColor3 = THEME.PANEL
+	Properties.BorderSizePixel = 0
+	Instance.new("UICorner", Properties)
+	-- i wanna kms
+	local PropLayout = Instance.new("UIListLayout", Properties)
+	PropLayout.Padding = UDim.new(0,4)
+	local Expanded = {}
+	local Selected
+	local Search = ""
+	local RowMap = {}
+	local InstMap = {}
+	local isVisible = true
+	local isTweening = false
+	local COMMON_PROPS = {
+		"Name",
+		"ClassName",
+		"Parent",
+		"Archivable"
+	}
+	--long ass list for idiots
+	local CLASS_PROPS = {
+		Humanoid = {
+			"Health","MaxHealth","HealthDisplayDistance","NameDisplayDistance","DisplayDistanceType",
+			"WalkSpeed","JumpPower","JumpHeight","UseJumpPower","HipHeight",
+			"Sit","PlatformStand","AutoRotate","RigType","FloorMaterial","MoveDirection",
+			"BreakJointsOnDeath","RequiresNeck","EvaluateStateMachine",
+			"BodyDepthScale","BodyHeightScale","BodyWidthScale","BodyProportionScale","BodyTypeScale",
+			"Animator","RootJoint"
+		},
+		BasePart = {
+			"Position","Rotation","Orientation","CFrame","Size",
+			"Color","Material","MaterialVariant","Transparency","Reflectance","CastShadow",
+			"Anchored","CanCollide","CanTouch","CanQuery","Massless","CollisionGroup","CustomPhysicalProperties",
+			"AssemblyLinearVelocity","AssemblyAngularVelocity",
+			"TopSurface","BottomSurface","LeftSurface","RightSurface","FrontSurface","BackSurface"
+		},
+		Model = {
+			"PrimaryPart","WorldPivot","WorldCFrame","LevelOfDetail","Scale"
+		},
+		Camera = {
+			"CFrame","Focus","FieldOfView","CameraType","CameraSubject","NearPlaneZ","DiagonalFieldOfView"
+		},
+		MeshPart = {
+			"MeshId","TextureID","RenderFidelity","DoubleSided","CollisionFidelity"
+		},
+		SpecialMesh = {
+			"MeshId","TextureId","MeshType","Scale","Offset","VertexColor"
+		},
+		Decal = {
+			"Texture","Transparency","Color3","Face","LocalTransparencyModifier"
+		},
+		Texture = {
+			"Texture","Transparency","Color3","Face","StudsPerTileU","StudsPerTileV","OffsetStudsU","OffsetStudsV"
+		},
+		Lighting = {
+			"Brightness","ClockTime","GeographicLatitude","ExposureCompensation",
+			"FogStart","FogEnd","FogColor","Ambient","OutdoorAmbient",
+			"EnvironmentDiffuseScale","EnvironmentSpecularScale","ShadowSoftness","GlobalShadows"
+		},
+		Part = {
+			"Shape"
+		},
+		UnionOperation = {
+			"UsePartColor","CollisionFidelity","RenderFidelity","AssetId"
+		},
+		WeldConstraint = {
+			"Part0","Part1","Enabled"
+		},
+		Motor6D = {
+			"Part0","Part1","C0","C1","Transform","DesiredAngle","MaxVelocity"
+		},
+		Attachment = {
+			"Position","Orientation","WorldPosition","WorldOrientation","Axis","SecondaryAxis","CFrame"
+		},
+		ParticleEmitter = {
+			"Enabled","Rate","Lifetime","Speed","Rotation","RotSpeed","SpreadAngle",
+			"Color","Transparency","Size","Texture","LightEmission","LightInfluence",
+			"Acceleration","Drag","VelocityInheritance","EmissionDirection","Shape"
+		},
+		Beam = {
+			"Enabled","Color","Transparency","Width0","Width1","CurveSize0","CurveSize1",
+			"FaceCamera","Segments","Texture","TextureLength","TextureSpeed"
+		},
+		Trail = {
+			"Enabled","Color","Transparency","Lifetime","MinLength","WidthScale","Texture","TextureMode"
+		},
+		Sound = {
+			"SoundId","Volume","Pitch","PlaybackSpeed","Looped","TimePosition",
+			"RollOffMode","RollOffMaxDistance","RollOffMinDistance","EmitterSize"
+		},
+		BodyVelocity = {
+			"Velocity","MaxForce","P","Force"
+		},
+		BodyGyro = {
+			"CFrame","MaxTorque","P","D"
+		},
+		BodyPosition = {
+			"Position","MaxForce","P","D"
+		},
+		ScreenGui = {
+			"Enabled",
+			"DisplayOrder",
+			"IgnoreGuilnset",
+			"ResetOnSpawn"
+		}
+	}
+	local function clearProperties()
+		for _,c in ipairs(Properties:GetChildren()) do
+			if c:IsA("Frame") then c:Destroy() end
+		end
+	end
+	local function addProperty(name,value,readonly,setter)
+		local row = Instance.new("Frame",Properties)
+		row.Size = UDim2.new(1,-8,0,28)
+		row.BackgroundColor3 = THEME.ROW
+		Instance.new("UICorner",row)
+		local label = Instance.new("TextLabel",row)
+		label.Size = UDim2.new(0.4,-6,1,0)
+		label.Position = UDim2.fromOffset(6,0)
+		label.Text = name
+		label.TextXAlignment = Left
+		label.Font = Enum.Font.GothamBold
+		label.TextSize = 13
+		label.TextColor3 = THEME.TEXT
+		label.BackgroundTransparency = 1
+		local box = Instance.new("TextBox",row)
+		box.Size = UDim2.new(0.6,-12,1,-6)
+		box.Position = UDim2.new(0.4,6,0,3)
+		box.Text = tostring(value)
+		box.Font = Enum.Font.Gotham
+		box.TextSize = 13
+		box.TextColor3 = THEME.TEXT
+		box.BackgroundColor3 = THEME.PANEL
+		Instance.new("UICorner",box)
+		if readonly then
+			box.TextEditable = false
+		else
+			box.FocusLost:Connect(function(enter)
+				if enter then
+					local success, err = pcall(function()
+						local propType = typeof(value)
+						if propType == "number" then
+							inst[name] = tonumber(box.Text)
+						elseif propType == "boolean" then
+							inst[name] = (box.Text:lower() == "true")
+						elseif propType == "string" then
+							inst[name] = box.Text
+						elseif propType == "Vector3" then
+							local nums = {}
+							for num in box.Text:gmatch("[^,]+") do table.insert(nums, tonumber(num)) end
+							if #nums == 3 then inst[name] = Vector3.new(nums[1], nums[2], nums[3]) end
+						elseif propType == "Color3" then
+							local nums = {}
+							for num in box.Text:gmatch("[^,]+") do table.insert(nums, tonumber(num)) end
+							if #nums == 3 then inst[name] = Color3.fromRGB(nums[1], nums[2], nums[3]) end
+						end
+					end)
+					if not success then
+						box.Text = tostring(value) 
+					end
+				end
+			end)
+		end
+	end
+	local function showProperties(inst)
+		clearProperties()
+		if not inst then return end
+		local list = table.clone(COMMON_PROPS)
+		local classProps = CLASS_PROPS[inst.ClassName]
+		if classProps then
+			for _,p in ipairs(classProps) do table.insert(list,p) end
+		end
+		for _,prop in ipairs(list) do
+			local ok,val = pcall(function() return inst[prop] end)
+			if ok then
+				addProperty(prop,val,prop=="ClassName" or prop=="Parent")
+			end
+		end
+		task.defer(function()
+			Properties.CanvasSize = UDim2.new(0,0,0,PropLayout.AbsoluteContentSize.Y+8)
+		end)
+	end
+	local function collectFocus(inst,set)
+		if set[inst] then return end
+		set[inst]=true
+		if inst.Parent then collectFocus(inst.Parent,set) end
+		for _,c in ipairs(inst:GetChildren()) do collectFocus(c,set) end 
+	end
+	local activeTweens = {}
+	local function applyFocus(inst)
+		for _,tween in pairs(activeTweens) do
+			if tween then tween:Cancel() end
+		end
+		activeTweens = {}
+		local row = RowMap[inst]
+		if row and row ~= RowMap[Selected] then
+			local tween = TweenService:Create(row,TweenInfo.new(0.12),{
+				BackgroundTransparency = 0,
+				Size = UDim2.new(1,-6,0,ROW_HEIGHT * HOVER_SCALE)
+			})
+			tween:Play()
+			activeTweens[row] = tween
+		end
+	end
+	local function clearFocus()
+		for _,tween in pairs(activeTweens) do
+			if tween then tween:Cancel() end
+		end
+		activeTweens = {}
+		for _,row in pairs(RowMap) do
+			if row ~= RowMap[Selected] then
+				row.BackgroundTransparency = 0
+				row.Size = UDim2.new(1,-6,0,ROW_HEIGHT)
+			end
+		end
+	end
+	local Menu = Instance.new("Frame",Gui)
+	Menu.Visible = false
+	Menu.BackgroundColor3 = THEME.PANEL
+	Menu.Size = UDim2.fromOffset(160,150)
+	Menu.ZIndex = 10
+	Instance.new("UICorner",Menu)
+	local MenuLayout = Instance.new("UIListLayout",Menu)
+	MenuLayout.Padding = UDim.new(0,2)
+	local function addMenuItem(text,callback)
+		local b = Instance.new("TextButton",Menu)
+		b.Text = text
+		b.Size = UDim2.new(1,-8,0,26)
+		b.Position = UDim2.fromOffset(4,0)
+		b.Font = Enum.Font.Gotham
+		b.TextSize = 13
+		b.TextColor3 = THEME.TEXT
+		b.BackgroundColor3 = THEME.ROW
+		Instance.new("UICorner",b)
+		b.MouseButton1Click:Connect(function()
+			Menu.Visible = false
+			callback()
+		end)
+	end
+	UIS.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 then
+			Menu.Visible = false
+		end
+	end)
+	local function matchesSearch(inst)
+		return Search=="" or inst.Name:lower():find(Search,1,true)
+	end
+	local function selectInstance(inst, row)
+		if Selected and Selected ~= inst then
+			local oldRow = RowMap[Selected]
+			if oldRow then
+				TweenService:Create(oldRow, TweenInfo.new(0.2), {BackgroundColor3 = THEME.ROW}):Play()
+			end
+		end
+		Selected = inst
+		if row then
+			TweenService:Create(row, TweenInfo.new(0.2), {BackgroundColor3 = THEME.ROW_SELECTED}):Play()
+		end
+		showProperties(inst)
+	end
+	local function draw(inst,depth)
+		if not inst or not matchesSearch(inst) then return end
+		local row = Instance.new("Frame",Explorer)
+		row.Size = UDim2.new(1,-6,0,ROW_HEIGHT)
+		row.BackgroundColor3 = (inst == Selected and THEME.ROW_SELECTED or THEME.ROW)
+		Instance.new("UICorner",row)
+		RowMap[inst]=row
+		InstMap[row]=inst
+		row.MouseEnter:Connect(function()
+			applyFocus(inst)
+			HoverSound:Play()
+		end)
+		row.MouseLeave:Connect(clearFocus)
+		local rightClickButton = Instance.new("TextButton", row)
+		rightClickButton.Size = UDim2.new(1, 0, 1, 0)
+		rightClickButton.Position = UDim2.fromOffset(0, 0)
+		rightClickButton.BackgroundTransparency = 1
+		rightClickButton.Text = ""
+		rightClickButton.ZIndex = 1
+		rightClickButton.AutoButtonColor = false
+		rightClickButton.Activated:Connect(function()
+			selectInstance(inst, row)
+		end)
+		rightClickButton.MouseButton2Down:Connect(function(x, y)
+			local ContextMenu = Instance.new("Frame", Gui)
+			ContextMenu.Size = UDim2.fromOffset(180, 140)
+			ContextMenu.Position = UDim2.fromOffset(x, y)
+			ContextMenu.BackgroundColor3 = THEME.PANEL
+			ContextMenu.BorderSizePixel = 0
+			ContextMenu.ZIndex = 24
+			Instance.new("UICorner", ContextMenu).CornerRadius = UDim.new(0, 6)
+			Instance.new("UIStroke", ContextMenu).Color = THEME.STROKE
+			local ContextLayout = Instance.new("UIListLayout", ContextMenu)
+			ContextLayout.Padding = UDim.new(0, 2)
+			local function createMenuItem(text, callback)
+				local item = Instance.new("TextButton", ContextMenu)
+				item.Size = UDim2.new(1, -8, 0, 32)
+				item.Position = UDim2.fromOffset(4, 0)
+				item.Text = " " .. text
+				item.Font = Enum.Font.Gotham
+				item.TextSize = 13
+				item.TextColor3 = THEME.TEXT
+				item.TextXAlignment = Enum.TextXAlignment.Left
+				item.TextScaled = false
+				item.TextWrapped = true
+				item.BackgroundColor3 = THEME.ROW
+				item.BorderSizePixel = 0
+				Instance.new("UICorner", item).CornerRadius = UDim.new(0, 4)
+				item.ZIndex = 25
+				item.MouseEnter:Connect(function()
+					item.BackgroundColor3 = THEME.ROW_SELECTED
+				end)
+				item.MouseLeave:Connect(function()
+					item.BackgroundColor3 = THEME.ROW
+				end)
+				item.MouseButton1Click:Connect(function()
+					ContextMenu:Destroy()
+					callback()
+				end)
+			end
+			local function getLuaPath(inst)
+				local parts = {}
+				while inst and inst ~= game do
+					table.insert(parts, 1, inst)
+					inst = inst.Parent
+				end
+				local path = "game"
+				for _,obj in ipairs(parts) do
+					if obj.Name:match("^[%a_][%w_]*$") then
+						path = path .. "." .. obj.Name
+					else
+						path = path .. '["' .. obj.Name:gsub('"','\\"') .. '"]'
+					end
+				end
+				return path
+			end
+			createMenuItem("📋 Copy Path", function()
+				setclipboard(getLuaPath(inst))
+			end)
+			createMenuItem("📂 Expand All", function()
+				local function expandAll(x)
+					Expanded[x]=true
+					for _,c in ipairs(x:GetChildren()) do expandAll(c) end
+				end
+				expandAll(inst)
+				renderExplorer()
+			end)
+			createMenuItem("📁 Collapse All", function()
+				local function collapseAll(x)
+					Expanded[x]=false
+					for _,c in ipairs(x:GetChildren()) do collapseAll(c) end
+				end
+				collapseAll(inst)
+				renderExplorer()
+			end)
+			if inst:IsA("RemoteEvent") then
+				createMenuItem("🔥 Fire RemoteEvent", function()
+					local success, result = pcall(function()
+						inst:FireServer()
+					end)
+				end)
+			end
+			local closeConnection
+			closeConnection = UIS.InputBegan:Connect(function(input)
+				if input.UserInputType == Enum.UserInputType.MouseButton1 then
+					local mousePos = Vector2.new(input.Position.X, input.Position.Y)
+					local menuPos = ContextMenu.AbsolutePosition
+					local menuSize = ContextMenu.AbsoluteSize
+					if mousePos.X < menuPos.X or mousePos.X > menuPos.X + menuSize.X or
+						mousePos.Y < menuPos.Y or mousePos.Y > menuPos.Y + menuSize.Y then
+						ContextMenu:Destroy()
+						closeConnection:Disconnect()
+					end
+				end
+			end)
+			task.defer(function()
+				local menuSize = ContextMenu.AbsoluteSize
+				local screenSize = Gui.AbsoluteSize
+				if x + menuSize.X > screenSize.X then
+					ContextMenu.Position = UDim2.fromOffset(x - menuSize.X, y)
+				end
+				if y + menuSize.Y > screenSize.Y then
+					ContextMenu.Position = UDim2.fromOffset(ContextMenu.Position.X.Offset, y - menuSize.Y)
+				end
+			end)
+		end)
+		local arrow = Instance.new("ImageButton",row)
+		arrow.Size = UDim2.fromOffset(14,14)
+		arrow.Position = UDim2.fromOffset(depth*INDENT+6,6)
+		arrow.BackgroundTransparency = 1
+		arrow.Image = Expanded[inst] and "rbxassetid://6031090990" or "rbxassetid://6031091000"
+		if #inst:GetChildren()==0 then arrow.ImageTransparency=1 end
+		arrow.ZIndex = 3
+		arrow.MouseButton1Click:Connect(function()
+			Expanded[inst]=not Expanded[inst]
+			selectInstance(inst, row)
+			renderExplorer()
+		end)
+		local icon = Instance.new("ImageLabel",row)
+		icon.Size = UDim2.fromOffset(16,16)
+		icon.Position = UDim2.fromOffset(depth*INDENT+24,5)
+		icon.BackgroundTransparency = 1
+		icon.Image = getIcon(inst)
+		icon.ZIndex = 2
+		local label = Instance.new("TextLabel",row)
+		label.Text = inst.Name
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.Font = Enum.Font.GothamBold
+		label.TextSize = 14
+		label.TextColor3 = THEME.TEXT
+		label.BackgroundTransparency = 1
+		label.Position = UDim2.fromOffset(depth*INDENT+44,0)
+		label.Size = UDim2.new(1,-(depth*INDENT+48),1,0)
+		label.ZIndex = 2
+		if Expanded[inst] then
+			for _,c in ipairs(inst:GetChildren()) do
+				draw(c,depth+1)
+			end
+		end
+	end
+
+	function renderExplorer()
+		Explorer:ClearAllChildren()
+		RowMap = {}
+		InstMap = {}
+		local layout = Instance.new("UIListLayout",Explorer)
+		layout.Padding = UDim.new(0,2)
+		for _,name in ipairs({
+			"Workspace","Players","Lighting","ReplicatedStorage",
+			"StarterGui","StarterPlayer","SoundService",
+			"ServerScriptService","ServerStorage", "CoreGui",
+			"TextChatService"
+			}) do
+			local service = game:GetService(name)
+			if service then
+				draw(service,0)
+			end
+		end
+		task.defer(function()
+			Explorer.CanvasSize = UDim2.new(0,0,0,layout.AbsoluteContentSize.Y+6)
+		end)
+	end
+	Toggle.MouseButton1Click:Connect(function()
+		isVisible = not isVisible
+		Toggle.Text = isVisible and "<" or ">"
+		local targetPosition = isVisible and UDim2.fromScale(0.15,0.075) or UDim2.fromScale(1.15,0.075)
+		local targetTransparency = isVisible and 0 or 1
+		TweenService:Create(Main, TweenInfo.new(0.4, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+			Position = targetPosition,
+			BackgroundTransparency = targetTransparency
+		}):Play()
+		local targetToggleSize = isVisible and UDim2.fromOffset(40,40) or UDim2.fromOffset(34,34)
+		local targetRotation = isVisible and 180 or 0
+		TweenService:Create(Toggle, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = targetToggleSize,
+			Rotation = targetRotation
+		}):Play()
+		if isVisible then
+			Main.Visible = true
+		else
+			task.wait(0.4)
+			Main.Visible = false
+		end
+	end)
+	task.spawn(function()
+		while LoadingText do
+			task.wait(1)
+			LoadingText.Text = "Loading.."
+			task.wait(1)
+			LoadingText.Text = "Loading."
+			task.wait(1)
+			LoadingText.Text = "Loading..."
+		end
+	end)
+	local LoadingTime = math.random(3,10)
+	task.wait(LoadingTime)
+	Loading:Destroy()
+	renderExplorer()
+	SearchBox:GetPropertyChangedSignal("Text"):Connect(function()
+		Search = SearchBox.Text:lower()
+		renderExplorer()
+	end)
+end)
+createButton("FpsFakerButton", "fake fps loloo", function()
+	local ReplicatedStorage = game:GetService("ReplicatedStorage")
+	local Players = game:GetService("Players")
+	local LocalPlayer = Players.LocalPlayer
+	local TweenService = game:GetService("TweenService")
+	local UserInputService = game:GetService("UserInputService")
+	local TextService = game:GetService("TextService")
+	local GuiService = game:GetService("GuiService")
+	local Stats = game:GetService("Stats")
+	local RunService = game:GetService("RunService")
+	local fps = 0
+	local frameCount = 0
+	local lastTime = os.clock()
+	RunService.PreRender:Connect(function()
+		frameCount = frameCount + 1
+		local currentTime = os.clock()
+		if currentTime - lastTime >= 1 then
+			fps = frameCount
+			frameCount = 0
+			lastTime = currentTime
+		end
+	end)
+	local fake_fps = 999 
+	local fake_ping = 1 
+	local fake_mem = 100
+	local fake_res = Vector2.new(1920, 1080) 
+	local fake_gfx = Enum.SavedQualitySetting.QualityLevel10 
+	local screenGui = Instance.new("ScreenGui")
+	screenGui.Name = "fpsfake"
+	screenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+	screenGui.ResetOnSpawn = false
+
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.new(0, 280, 0, 180) 
+	frame.Position = UDim2.new(1, -300, 0, 20)
+	frame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+	frame.BorderSizePixel = 0
+	frame.Parent = screenGui
+
+	Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+
+	local title = Instance.new("TextLabel")
+	title.Size = UDim2.new(1, -20, 0, 25)
+	title.Position = UDim2.new(0, 10, 0, 10)
+	title.BackgroundTransparency = 1
+	title.Text = "FPS/Ping Faker"
+	title.TextColor3 = Color3.fromRGB(255, 255, 255)
+	title.TextSize = 16
+	title.Font = Enum.Font.GothamBold
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.Parent = frame
+	local fpsLabel = Instance.new("TextLabel")
+	fpsLabel.Size = UDim2.new(0, 60, 0, 20)
+	fpsLabel.Position = UDim2.new(0, 10, 0, 45)
+	fpsLabel.BackgroundTransparency = 1
+	fpsLabel.Text = "FPS:"
+	fpsLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+	fpsLabel.TextSize = 12
+	fpsLabel.Font = Enum.Font.Gotham
+	fpsLabel.TextXAlignment = Enum.TextXAlignment.Left
+	fpsLabel.Parent = frame
+
+	local fpsBox = Instance.new("TextBox")
+	fpsBox.Size = UDim2.new(0, 80, 0, 20)
+	fpsBox.Position = UDim2.new(0, 70, 0, 45)
+	fpsBox.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+	fpsBox.BorderSizePixel = 0
+	fpsBox.Text = "999"
+	fpsBox.PlaceholderText = "Fake FPS"
+	fpsBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+	fpsBox.PlaceholderColor3 = Color3.fromRGB(100, 100, 100)
+	fpsBox.TextSize = 12
+	fpsBox.Font = Enum.Font.Gotham
+	fpsBox.Parent = frame
+	Instance.new("UICorner", fpsBox).CornerRadius = UDim.new(0, 4)
+	local pingLabel = Instance.new("TextLabel")
+	pingLabel.Size = UDim2.new(0, 60, 0, 20)
+	pingLabel.Position = UDim2.new(0, 160, 0, 45)
+	pingLabel.BackgroundTransparency = 1
+	pingLabel.Text = "Ping:"
+	pingLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+	pingLabel.TextSize = 12
+	pingLabel.Font = Enum.Font.Gotham
+	pingLabel.TextXAlignment = Enum.TextXAlignment.Left
+	pingLabel.Parent = frame
+
+	local pingBox = Instance.new("TextBox")
+	pingBox.Size = UDim2.new(0, 50, 0, 20)
+	pingBox.Position = UDim2.new(0, 220, 0, 45)
+	pingBox.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+	pingBox.BorderSizePixel = 0
+	pingBox.Text = "1"
+	pingBox.PlaceholderText = "Fake Ping"
+	pingBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+	pingBox.PlaceholderColor3 = Color3.fromRGB(100, 100, 100)
+	pingBox.TextSize = 12
+	pingBox.Font = Enum.Font.Gotham
+	pingBox.Parent = frame
+	Instance.new("UICorner", pingBox).CornerRadius = UDim.new(0, 4)
+	local memLabel = Instance.new("TextLabel")
+	memLabel.Size = UDim2.new(0, 60, 0, 20)
+	memLabel.Position = UDim2.new(0, 10, 0, 75)
+	memLabel.BackgroundTransparency = 1
+	memLabel.Text = "Mem:"
+	memLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+	memLabel.TextSize = 12
+	memLabel.Font = Enum.Font.Gotham
+	memLabel.TextXAlignment = Enum.TextXAlignment.Left
+	memLabel.Parent = frame
+
+	local memBox = Instance.new("TextBox")
+	memBox.Size = UDim2.new(0, 80, 0, 20)
+	memBox.Position = UDim2.new(0, 70, 0, 75)
+	memBox.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+	memBox.BorderSizePixel = 0
+	memBox.Text = "100"
+	memBox.PlaceholderText = "Fake Mem"
+	memBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+	memBox.PlaceholderColor3 = Color3.fromRGB(100, 100, 100)
+	memBox.TextSize = 12
+	memBox.Font = Enum.Font.Gotham
+	memBox.Parent = frame
+	Instance.new("UICorner", memBox).CornerRadius = UDim.new(0, 4)
+	local sendButton = Instance.new("TextButton")
+	sendButton.Size = UDim2.new(0, 60, 0, 25)
+	sendButton.Position = UDim2.new(1, -70, 0, 145)
+	sendButton.BackgroundColor3 = Color3.fromRGB(100, 200, 100)
+	sendButton.BorderSizePixel = 0
+	sendButton.Text = "Update"
+	sendButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	sendButton.TextSize = 12
+	sendButton.Font = Enum.Font.GothamBold
+	sendButton.Parent = frame
+	Instance.new("UICorner", sendButton).CornerRadius = UDim.new(0, 6)
+
+	local statusLabel = Instance.new("TextLabel")
+	statusLabel.Size = UDim2.new(1, -80, 0, 15)
+	statusLabel.Position = UDim2.new(0, 10, 0, 150)
+	statusLabel.BackgroundTransparency = 1
+	statusLabel.Text = ""
+	statusLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+	statusLabel.TextSize = 10
+	statusLabel.Font = Enum.Font.Gotham
+	statusLabel.TextXAlignment = Enum.TextXAlignment.Left
+	statusLabel.Parent = frame
+	local hoverIn = TweenService:Create(sendButton, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(120, 220, 120)})
+	local hoverOut = TweenService:Create(sendButton, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(100, 200, 100)})
+	sendButton.MouseEnter:Connect(function() hoverIn:Play() end)
+	sendButton.MouseLeave:Connect(function() hoverOut:Play() end)
+	local function updateFakes()
+		fake_fps = tonumber(fpsBox.Text) or 999
+		fake_ping = tonumber(pingBox.Text) or 1
+		fake_mem = tonumber(memBox.Text) or 100
+		statusLabel.Text = "Updated"
+		statusLabel.TextColor3 = Color3.fromRGB(100, 200, 100)
+		task.wait(2)
+		statusLabel.Text = ""
+	end
+
+	sendButton.MouseButton1Click:Connect(updateFakes)
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if not processed and input.KeyCode == Enum.KeyCode.Return then
+			updateFakes()
+		end
+	end)
+	local nya = ReplicatedStorage:WaitForChild("nya")
+	local meow = ReplicatedStorage:WaitForChild("meow")
+	meow.OnClientEvent:Connect(function(data)
+		if type(data) == "table" then
+			if data.t == "device" and type(data.token) == "number" then
+				local response = { t = "device", token = data.token }
+				local deviceInfo = {
+					A = UserInputService.VREnabled,
+					B = GuiService:IsTenFootInterface(),
+					C = GuiService.IsWindows,
+					D = getfenv().version(),
+					E = UserInputService.GyroscopeEnabled or UserInputService.AccelerometerEnabled,
+					F = UserInputService.TouchEnabled,
+					G = UserInputService.KeyboardEnabled,
+					H = UserInputService.MouseEnabled,
+					I = (TextService:GetTextSize(utf8.char(65535), 16, "SourceSans", Vector2.one * 1000) ~= TextService:GetTextSize(utf8.char(63743), 16, "SourceSans", Vector2.one * 1000))
+				}
+				response.tbl = deviceInfo
+				nya:FireServer(response)
+			elseif data.t == "metrics" and type(data.token) == "number" then
+				local response = { t = "metrics", token = data.token }
+				response.fps = fake_fps
+				response.gfx = fake_gfx
+				response.mem = fake_mem
+				response.res = fake_res or (workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(0, 0))
+				response.ping = fake_ping
+				nya:FireServer(response)
+			end
+		end
+	end)
+end)
+
+createButton("YouVsHomer", "iy + yvh", function()
+	local gamepassIDs = {1637222213, 1565147051}
+
+	local remoteEvent = game:GetService("ReplicatedStorage")
+		:WaitForChild("eventFolders")
+		:WaitForChild("misc")
+		:WaitForChild("gamepassBought")
+
+	for _, id in ipairs(gamepassIDs) do
+		remoteEvent:FireServer(id)
+		task.wait(0.1) 
+	end
+
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source"))() --iy
+	if game.Players.LocalPlayer.PlayerScripts:FindFirstChild("QuitsAntiCheatChecker") then
+		game.Players.LocalPlayer.PlayerScripts:FindFirstChild("QuitsAntiCheatChecker"):Destroy()
+	end
+	if game.Players.LocalPlayer.PlayerScripts:FindFirstChild("QuitsAntiCheatLocal") then
+		game.Players.LocalPlayer.PlayerScripts:FindFirstChild("QuitsAntiCheatLocal"):Destroy()
+	end
+	if game.StarterPlayer.StarterPlayerScripts:FindFirstChild("QuitsAntiCheatChecker")  then
+		game.StarterPlayer.StarterPlayerScripts.QuitsAntiCheatChecker:Destroy()
+	end
+	if game.StarterPlayer.StarterPlayerScripts:FindFirstChild("QuitsAntiCheatLocal") then
+		game.StarterPlayer.StarterPlayerScripts.QuitsAntiCheatLocal:Destroy()
+	end
+end)
+
+function randomString()
+	local length = math.random(10, 20)
+	local array = {}
+	for i = 1, length do
+		array[i] = string.char(math.random(32, 126))
+	end
+	return table.concat(array)
+end
+
+createButton("Hitchel", "Fling Hitchel", function()
+	game.Players.LocalPlayer.CameraMode = "Classic"
+	game.StarterPlayer.CameraMode = "Classic"
+	local screengui = Instance.new("ScreenGui")
+	screengui.Parent = game.CoreGui	
+	screengui.IgnoreGuiInset = true
+	screengui.ResetOnSpawn = false
+	local Button = Instance.new("TextButton")
+	Button.Parent = screengui
+	Button.Size = UDim2.new(0, 100, 0, 25)
+	Button.Position = UDim2.new(1, -120, 1, -30)
+	Button.Text = "Fling Hitchel"
+	local TurnedOn = false
+	local connection
+	local bambam
+	local function getHitchelHRP()
+		local hitchel = game.Players:FindFirstChild("h41x").Character
+		if not hitchel then return nil end
+		local char = hitchel:FindFirstChildWhichIsA("Model")
+		if char then
+			return char:FindFirstChild("HumanoidRootPart")
+		end
+		return hitchel:FindFirstChild("Head")
+	end
+	Button.MouseButton1Click:Connect(function()
+		TurnedOn = not TurnedOn
+		if TurnedOn then
+			Button.Text = "Fling Hitchel (ON)"
+			spawn(function() 
+				while TurnedOn do
+					local character = game.Players.LocalPlayer.Character
+					if character then
+						local hrp = character:FindFirstChild("HumanoidRootPart")
+						if hrp then
+							for _, child in pairs(character:GetDescendants()) do
+								if child:IsA("BasePart") then
+									child.CustomPhysicalProperties = PhysicalProperties.new(100, 0.3, 0.5)
+									child.CanCollide = false
+									child.Massless = true
+									child.Velocity = Vector3.new(0, 0, 0)
+								end
+							end
+							if not bambam or not bambam.Parent then
+								bambam = Instance.new("BodyAngularVelocity")
+								bambam.Name = randomString()
+								bambam.Parent = hrp
+								bambam.MaxTorque = Vector3.new(0, math.huge, 0)
+								bambam.P = math.huge
+							end
+							bambam.AngularVelocity = Vector3.new(0, 99999, 0)
+							wait(0.2)
+							if bambam then
+								bambam.AngularVelocity = Vector3.new(0, 0, 0)
+								wait(0.1)
+							end
+						end
+					end
+					task.wait()
+				end
+			end)
+			connection = game:GetService("RunService").Heartbeat:Connect(function()
+				if not TurnedOn then return end
+				local character = game.Players.LocalPlayer.Character
+				if not character then return end
+				local myHRP = character:FindFirstChild("HumanoidRootPart")
+				if not myHRP then return end
+				local targetHRP = getHitchelHRP()
+				if targetHRP then
+					myHRP.CFrame = targetHRP.CFrame * CFrame.new(0, 0, -2)  
+				end
+			end)
+		else
+			Button.Text = "Fling Hitchel"
+			if connection then
+				connection:Disconnect()
+				connection = nil
+			end
+			if bambam then
+				bambam.AngularVelocity = Vector3.new(0, 0, 0)
+				bambam:Destroy()
+				bambam = nil
+			end
+		end
+	end)
+	game.Players.LocalPlayer.CharacterAdded:Connect(function(newChar)
+		if TurnedOn then
+			wait(1)
+		end
+	end)
+end)
+
+createButton("annoy hitchel","be a wall infront of hitchel", function()
+local a=game:GetService("Players");local b=game:GetService("RunService");local c=game:GetService("Workspace");local d=a.LocalPlayer;local e=d.Character or d.CharacterAdded:Wait();local f=e:WaitForChild("HumanoidRootPart");local g="h41x";local BASE_DISTANCE = -0.7;local h=0.01;local i=0.15;local j=1.5;local k=3;local l=0.8;local m=50;local n=3;local o=c:WaitForChild(g,5);if not o then warn("NPC '"..g.."' not found!");return end;local p=o:WaitForChild("HumanoidRootPart");if not p then warn("NPC missing HumanoidRootPart!");return end;local function q()local r=d:GetNetworkPing();return r or 50 end;local function s()if not o or not p then return end;if not f then return end;local t=p.Position;local u=p.CFrame.LookVector;local v=p.AssemblyLinearVelocity;local w=q();local x=(w/1000)+i;local y=t+(v*x*j);local z=BASE_DISTANCE+(w*h)+n;local A=y+(u*z);local B=RaycastParams.new();B.FilterDescendantsInstances={e};B.FilterType=Enum.RaycastFilterType.Exclude;local C=c:Raycast(Vector3.new(A.X,A.Y+10,A.Z),Vector3.new(0,-20,0),B);if C then local D=C.Position.Y;if A.Y<D+k then A=Vector3.new(A.X,D+k,A.Z)end end;local E=CFrame.new(A,y);f.CFrame=E end;b.Heartbeat:Connect(s);
+end)
+
+
+ButtonContainer.CanvasSize = UDim2.new(0, 0, 0, UIListLayout.AbsoluteContentSize.Y + 30) 
+UIListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+	ButtonContainer.CanvasSize = UDim2.new(0, 0, 0, UIListLayout.AbsoluteContentSize.Y + 30)
+end)
